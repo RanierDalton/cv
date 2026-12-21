@@ -147,7 +147,8 @@
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      /* 0s, e não 0.01ms: qualquer duração cria transição até no `d` do SVG, e o roadmap mede o fio antigo */
+      transition-duration: 0s !important;
       scroll-behavior: auto !important;
     }
   }
