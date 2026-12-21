@@ -2,33 +2,28 @@ import { ArrowUpRight, Download, Github, Linkedin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { profile } from "@/lib/portfolio-data";
 import { useL } from "@/lib/use-l";
-import { useReveal } from "@/hooks/use-reveal";
-import { useCountUp } from "@/hooks/use-count-up";
 import { stagger } from "./Reveal";
 import { HeroArt } from "./HeroArt";
 
 const PROMPT = "ranier@s4h:~$ whoami";
 
-function Stat({
-  value,
-  label,
-  start,
-  i,
-}: {
-  value: string;
-  label: string;
-  start: boolean;
-  i: number;
-}) {
-  const shown = useCountUp(value, start);
+function Stat({ value, label, i }: { value: string; label: string; i: number }) {
+  // "6×" conta de 0 a 6 via CSS (.count); valores sem número, como "C1", ficam como estão.
+  const [, digits, suffix] = value.match(/^(\d+)(.*)$/) ?? [];
   return (
     <div className="enter" style={stagger(i)}>
       <dt className="sr-only">{label}</dt>
-      <dd
-        className="font-display text-4xl leading-none tabular-nums text-foreground"
-        aria-label={value}
-      >
-        {shown}
+      <dd className="font-display text-4xl leading-none tabular-nums text-foreground">
+        {digits ? (
+          <>
+            <span className="sr-only">{value}</span>
+            <span aria-hidden className="count" style={{ "--to": digits } as React.CSSProperties}>
+              {suffix}
+            </span>
+          </>
+        ) : (
+          value
+        )}
       </dd>
       <dd className="mt-2 font-mono text-xs text-faint">{label}</dd>
     </div>
@@ -43,7 +38,6 @@ export function Hero() {
   const accent = tr(profile.headlineAccent);
   const [before, after] = headline.split(accent);
   const cvFile = t("hero.cvFile");
-  const stats = useReveal<HTMLDListElement>();
 
   return (
     <section
@@ -89,18 +83,9 @@ export function Hero() {
             {tr(profile.bio)}
           </p>
 
-          <dl
-            ref={stats.ref}
-            className="mt-9 grid max-w-3xl grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4"
-          >
+          <dl className="mt-9 grid max-w-3xl grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4">
             {profile.stats.map((s, i) => (
-              <Stat
-                key={s.value + s.label.en}
-                value={s.value}
-                label={tr(s.label)}
-                start={stats.isVisible}
-                i={4 + i}
-              />
+              <Stat key={s.value + s.label.en} value={s.value} label={tr(s.label)} i={4 + i} />
             ))}
           </dl>
 

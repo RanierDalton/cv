@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from "react";
 import { useReveal } from "@/hooks/use-reveal";
 
-/** Marca o bloco com data-visible ao entrar na tela; filhos com .reveal-item aparecem em cascata (--i). */
+/** Filhos com .reveal-item aparecem ao entrar na tela, em cascata. */
 export function Reveal({
   as: Tag = "div",
   className,
@@ -13,9 +13,9 @@ export function Reveal({
   children: ReactNode;
   id?: string;
 }) {
-  const { ref, isVisible } = useReveal<HTMLElement>();
+  const ref = useReveal<HTMLElement>();
   return (
-    <Tag ref={ref} id={id} className={className} data-visible={isVisible ? "true" : "false"}>
+    <Tag ref={ref} id={id} className={className}>
       {children}
     </Tag>
   );

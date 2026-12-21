@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { cases } from "@/lib/portfolio-data";
 import { useL } from "@/lib/use-l";
-import { Reveal, stagger } from "./Reveal";
+import { Reveal } from "./Reveal";
 import { SectionHeader } from "./Timeline";
 
 export function Cases() {
@@ -18,11 +18,10 @@ export function Cases() {
       />
 
       <Reveal className="grid gap-4 md:pl-32 lg:grid-cols-2">
-        {cases.map((c, i) => (
+        {cases.map((c) => (
           <article
             key={c.id}
-            className="reveal-item group flex flex-col rounded-lg border border-border bg-card p-6 transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-primary/60"
-            style={stagger(i % 2)}
+            className="reveal-item group flex flex-col rounded-lg border border-border bg-card p-6 transition-[translate,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-primary/60"
           >
             <p className="font-mono text-xs uppercase tracking-wider text-faint">{tr(c.segment)}</p>
             <h3 className="mt-3 text-2xl leading-snug text-foreground">{tr(c.title)}</h3>

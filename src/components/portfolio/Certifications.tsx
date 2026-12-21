@@ -2,7 +2,7 @@ import { ArrowUpRight, Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { award, courses, credentials, languages, type Credential } from "@/lib/portfolio-data";
 import { useL } from "@/lib/use-l";
-import { Reveal, stagger } from "./Reveal";
+import { Reveal } from "./Reveal";
 import { SectionHeader } from "./Timeline";
 
 import sapLogo from "@/assets/sap_logo.jpeg";
@@ -18,7 +18,7 @@ const LOGO: Record<Credential["issuer"], string> = {
 };
 const ISSUERS: Credential["issuer"][] = ["SAP", "Oracle", "IBM", "EF SET"];
 
-function CredentialCard({ c, i }: { c: Credential; i: number }) {
+function CredentialCard({ c }: { c: Credential }) {
   const { t } = useTranslation();
   const body = (
     <>
@@ -46,21 +46,18 @@ function CredentialCard({ c, i }: { c: Credential; i: number }) {
     </>
   );
   const cls =
-    "reveal-item group flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
+    "reveal-item group flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-[translate,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
   return c.link ? (
     <a
       href={c.link}
       target="_blank"
       rel="noopener noreferrer"
       className={`${cls} hover:-translate-y-0.5 hover:border-primary/60`}
-      style={stagger(i)}
     >
       {body}
     </a>
   ) : (
-    <div className={cls} style={stagger(i)}>
-      {body}
-    </div>
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -99,8 +96,8 @@ export function Certifications() {
                 {issuer} <span className="text-primary">· {list.length}</span>
               </p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {list.map((c, i) => (
-                  <CredentialCard key={c.id} c={c} i={i + 1} />
+                {list.map((c) => (
+                  <CredentialCard key={c.id} c={c} />
                 ))}
               </div>
             </Reveal>
@@ -123,7 +120,7 @@ export function Certifications() {
               ))}
             </ul>
           </div>
-          <div className="reveal-item" style={stagger(1)}>
+          <div className="reveal-item">
             <p className="mb-4 font-mono text-xs uppercase tracking-widest text-faint">
               {t("credentials.languages")}
             </p>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MARKS, type MarkKind } from "./ink-shapes";
 
 type Point = { x: number; y: number; kind: MarkKind };
@@ -13,7 +13,6 @@ const LANE = 76;
  */
 export function Roadmap({ containerId }: { containerId: string }) {
   const [points, setPoints] = useState<Point[]>([]);
-  const [height, setHeight] = useState(0);
   const drawRef = useRef<SVGPathElement>(null);
   const dotRef = useRef<SVGCircleElement>(null);
   const [reached, setReached] = useState(-1);
@@ -39,7 +38,6 @@ export function Roadmap({ containerId }: { containerId: string }) {
         return { x: x + LANE, y: y + el.offsetHeight / 2, kind: el.dataset.road as MarkKind };
       });
       setPoints(pts);
-      setHeight(container.scrollHeight);
     };
 
     measure();
@@ -65,8 +63,8 @@ export function Roadmap({ containerId }: { containerId: string }) {
       }, "")
     : "";
 
-  // Atualiza o desenho com o scroll.
-  useEffect(() => {
+  // Atualiza o desenho com o scroll (layout effect: o fio não pisca inteiro antes do primeiro cálculo).
+  useLayoutEffect(() => {
     const path = drawRef.current;
     const container = document.getElementById(containerId);
     if (!path || !container || !d) return;
@@ -90,7 +88,10 @@ export function Roadmap({ containerId }: { containerId: string }) {
     const update = () => {
       raf = 0;
       const top = container.getBoundingClientRect().top;
-      const focusY = window.innerHeight * 0.6 - top; // linha de foco a 60% da tela
+      const vh = window.innerHeight;
+      const rest = document.documentElement.scrollHeight - vh - window.scrollY;
+      // Linha de foco a 60% da tela; desce até a base no fim da página para alcançar o último marco.
+      const focusY = Math.max(vh * 0.6, vh - rest) - top;
       let lo = 0;
       let hi = L;
       for (let k = 0; k < 22; k++) {
@@ -127,8 +128,7 @@ export function Roadmap({ containerId }: { containerId: string }) {
   return (
     <svg
       aria-hidden
-      className="pointer-events-none absolute left-0 top-0 z-0 hidden w-full overflow-visible md:block"
-      style={{ height }}
+      className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full md:block"
     >
       <path d={d} className="road-base" />
       <path ref={drawRef} d={d} className="road-draw" />

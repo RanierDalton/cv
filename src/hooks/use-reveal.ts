@@ -1,31 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-export function useReveal<T extends HTMLElement = HTMLDivElement>(threshold = 0) {
+/** Marca cada .reveal-item com data-visible quando ele mesmo entra na tela; os que entram juntos ganham a cascata (--i). */
+export function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsVisible(true);
-      return;
-    }
-
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
+      (entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach(({ target }, i) => {
+            const el = target as HTMLElement;
+            el.style.setProperty("--i", `${i}`);
+            el.dataset.visible = "true";
+            observer.unobserve(el);
+          });
       },
-      { threshold, rootMargin: "0px 0px -80px 0px" },
+      { rootMargin: "0px 0px -80px 0px" },
     );
 
-    observer.observe(el);
+    ref.current?.querySelectorAll(".reveal-item").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [threshold]);
+  }, []);
 
-  return { ref, isVisible };
+  return ref;
 }

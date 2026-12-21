@@ -256,15 +256,32 @@ html {
   animation-delay: calc(var(--i, 0) * 90ms + 80ms);
 }
 
-/* Reveal no scroll: o pai recebe data-visible; filhos com .reveal-item em cascata */
+/* Contador do hero: roda desde o primeiro frame, sem esperar a hidratação; --i vem do .enter pai */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes count-up {
+  from { --n: 0; }
+}
+.count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: count-up 900ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  &::before {
+    content: counter(n);
+  }
+}
+
+/* Reveal no scroll: cada item recebe data-visible e --i do useReveal. É animation, e não
+   transition, para não sobrescrever as transições de hover do próprio elemento. */
 .reveal-item {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms);
-  [data-visible="true"] & {
+  &[data-visible="true"] {
     opacity: 1;
-    transform: none;
+    animation: enter-up 560ms var(--ease-out) calc(var(--i, 0) * 70ms) backwards;
   }
 }
 
@@ -321,6 +338,7 @@ html {
     opacity: 1 !important;
     transform: none !important;
   }
+  .count,
   ::view-transition-new(root) {
     animation: none;
   }

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { education, experience } from "@/lib/portfolio-data";
 import { useL } from "@/lib/use-l";
-import { Reveal, stagger } from "./Reveal";
+import { Reveal } from "./Reveal";
 import type { MarkKind } from "./ink-shapes";
 
 export function SectionHeader({
@@ -17,20 +17,13 @@ export function SectionHeader({
 }) {
   return (
     <Reveal className="mb-8 grid gap-3 border-t border-border pt-5 md:grid-cols-[8rem_1fr]">
-      <span className="reveal-item font-mono text-[13px] text-primary" data-road={mark}>
+      <span className="reveal-item self-start font-mono text-[13px] text-primary" data-road={mark}>
         {index}
       </span>
       <div>
-        <h2
-          className="reveal-item text-3xl leading-tight text-foreground sm:text-4xl"
-          style={stagger(1)}
-        >
-          {title}
-        </h2>
+        <h2 className="reveal-item text-3xl leading-tight text-foreground sm:text-4xl">{title}</h2>
         {description && (
-          <p className="reveal-item mt-3 max-w-2xl text-muted-foreground" style={stagger(2)}>
-            {description}
-          </p>
+          <p className="reveal-item mt-3 max-w-2xl text-muted-foreground">{description}</p>
         )}
       </div>
     </Reveal>
@@ -61,8 +54,8 @@ export function Timeline() {
             </header>
 
             <ol className="mt-6 space-y-8 border-l border-border pl-6">
-              {exp.roles.map((role, i) => (
-                <li key={role.title.en} className="reveal-item relative" style={stagger(i + 1)}>
+              {exp.roles.map((role) => (
+                <li key={role.title.en} className="reveal-item relative">
                   <span
                     aria-hidden
                     className="absolute -left-[29px] top-2 h-2.5 w-2.5 rounded-full border-2 border-primary bg-background"
@@ -99,11 +92,10 @@ export function Timeline() {
             {t("timeline.education")}
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {education.map((e, i) => (
+            {education.map((e) => (
               <article
                 key={e.org}
                 className="reveal-item rounded-lg border border-border bg-card p-5"
-                style={stagger(i + 1)}
               >
                 <p className="font-mono text-xs text-primary">{tr(e.period)}</p>
                 <p className="mt-2 font-sans text-base font-semibold text-foreground">

@@ -2,7 +2,7 @@ import { Music } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { profile, stack } from "@/lib/portfolio-data";
 import { useL } from "@/lib/use-l";
-import { Reveal, stagger } from "./Reveal";
+import { Reveal } from "./Reveal";
 import { SectionHeader } from "./Timeline";
 
 export function About() {
@@ -19,7 +19,6 @@ export function About() {
             <p
               key={i}
               className="reveal-item text-lg leading-relaxed text-foreground/85 first:text-xl first:text-foreground"
-              style={stagger(i)}
             >
               {tr(p)}
             </p>
@@ -31,12 +30,8 @@ export function About() {
             {t("about.stack")}
           </p>
           <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            {stack.map((s, i) => (
-              <div
-                key={s.area.en}
-                className="reveal-item border-t border-border pt-3"
-                style={stagger(i + 1)}
-              >
+            {stack.map((s) => (
+              <div key={s.area.en} className="reveal-item border-t border-border pt-3">
                 <dt className="font-sans text-sm font-semibold text-foreground">{tr(s.area)}</dt>
                 <dd className="mt-2 flex flex-wrap gap-1.5">
                   {s.items.map((it) => (
