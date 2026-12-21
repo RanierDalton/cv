@@ -10,6 +10,7 @@ const LANE = 76;
  * Fio tracejado que percorre a calha dos índices (≥ 768 px) ligando um marco por seção.
  * Os marcos vêm de elementos com data-road="<kind>" dentro de `containerId`.
  * O trecho percorrido se desenha com o scroll; o marco alcançado acende.
+ * Vale também com prefers-reduced-motion: quem move o fio é o próprio scroll do visitante.
  */
 export function Roadmap({ containerId }: { containerId: string }) {
   const [points, setPoints] = useState<Point[]>([]);
@@ -68,7 +69,6 @@ export function Roadmap({ containerId }: { containerId: string }) {
     const path = drawRef.current;
     const container = document.getElementById(containerId);
     if (!path || !container || !d) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const L = path.getTotalLength();
     path.style.strokeDasharray = `${L}`;
 
@@ -99,7 +99,7 @@ export function Roadmap({ containerId }: { containerId: string }) {
         if (path.getPointAtLength(mid).y < focusY) lo = mid;
         else hi = mid;
       }
-      const len = reduce ? L : lo;
+      const len = lo;
       path.style.strokeDashoffset = `${L - len}`;
       const pt = path.getPointAtLength(len);
       dotRef.current?.setAttribute("cx", `${pt.x}`);
@@ -108,7 +108,7 @@ export function Roadmap({ containerId }: { containerId: string }) {
       marks.forEach((m, i) => {
         if (len >= m - 2) idx = i;
       });
-      setReached(reduce ? marks.length - 1 : idx);
+      setReached(idx);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
